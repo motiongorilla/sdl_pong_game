@@ -1,0 +1,13 @@
+[
+  {
+    "directory": "D:/coding/cpp_gamedev/manual_2dgame",
+    "command": "g++ -std=c++20 -xc++ -I libraries/SDL3-3.2.26/x86_64-w64-mingw32/include -D_REENTRANT -c Main.cpp",
+    "file": "Main.cpp"
+  },
+  {
+    "directory": "D:/coding/cpp_gamedev/manual_2dgame",
+    "command": "g++ -std=c++20 -xc++ -I libraries/SDL3-3.2.26/x86_64-w64-mingw32/include -D_REENTRANT -c Game.cpp",
+    "file": "Game.cpp"
+  }
+]
+
