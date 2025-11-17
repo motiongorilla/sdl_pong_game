@@ -1,11 +1,20 @@
 #pragma once
 
+#include <vector>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_render.h>
 
 struct Vector2 {
     float x;
     float y;
+};
+
+class mBall {
+public:
+    Vector2 mPosition;
+    Vector2 mVelocity;
+
+    void Initialize();
 };
 
 class Game {
@@ -29,11 +38,14 @@ class Game {
     int win_width;
 
     Vector2 mPaddlePos;
+    int mPaddleDir = 0;
+
+    Vector2 mSecondPaddlePos;
+    int mSecondPaddleDir = 0;
+
     float paddleH = (thickness*20);
-    Vector2 mBallPos;
-    Vector2 mBallVelocity;
 
     Uint32 mTicksCount;
 
-    int mPaddleDir = 0;
+    std::vector<mBall> PongBalls;
 };
