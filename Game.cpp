@@ -11,7 +11,9 @@ Game::Game() {
 	mWindow = nullptr;
     mIsRunning = true;
     mTicksCount = 0;
-    mBallVelocity = {-800.f, 1635.f};
+    int startXVelocity = rand() % 500+500;
+    int startYVelocity = (rand() % 500+500) * ((rand() % 1-0.5)*2);
+    mBallVelocity = {static_cast<float>(startXVelocity), static_cast<float>(startYVelocity)};
 }
 
 bool Game::Initialize() {
@@ -31,11 +33,14 @@ bool Game::Initialize() {
 
     SDL_GetWindowSize(mWindow, &win_width, &win_height);
 
-    mBallPos.x = static_cast<float>(win_width)/2;
-    mBallPos.y = static_cast<float>(win_height)/2;
+    mBallPos.x = static_cast<float>(win_width)/2.f;
+    mBallPos.y = static_cast<float>(win_height)/2.f;
 
     mPaddlePos.x = thickness;
-    mPaddlePos.y = static_cast<float>(win_height)/2;
+    mPaddlePos.y = static_cast<float>(win_height)/2.f;
+
+    mSecondPaddlePos.x = static_cast<float>(win_width)-thickness*2.f;
+    mSecondPaddlePos.y = static_cast<float>(win_height)/2.f;
 
     mRenderer = SDL_CreateRenderer(mWindow, NULL);
     SDL_SetRenderVSync(mRenderer, 1);
@@ -74,11 +79,20 @@ void Game::ProcessInput() {
         mIsRunning = false;
     }
 
+    mSecondPaddleDir = 0;
+
+    if(keystate[SDL_SCANCODE_I] && (mSecondPaddlePos.y-paddleH/2.f) > (thickness*2.f)) {
+        mSecondPaddleDir -= 1;
+    }
+    if(keystate[SDL_SCANCODE_K] && (mSecondPaddlePos.y+paddleH/2.f) < (win_height-thickness*2.f)) {
+        mSecondPaddleDir += 1;
+    }
+
     mPaddleDir = 0;
-    if(keystate[SDL_SCANCODE_W] && (mPaddlePos.y-paddleH/2) > (thickness*2.f)) {
+    if(keystate[SDL_SCANCODE_W] && (mPaddlePos.y-paddleH/2.f) > (thickness*2.f)) {
         mPaddleDir -= 1;
     }
-    if(keystate[SDL_SCANCODE_S] && (mPaddlePos.y+paddleH/2) < (win_height-thickness*2.f)) {
+    if(keystate[SDL_SCANCODE_S] && (mPaddlePos.y+paddleH/2.f) < (win_height-thickness*2.f)) {
         mPaddleDir += 1;
     }
 }
@@ -101,12 +115,15 @@ void Game::UpdateGame() {
         mBallVelocity.y *= -1;
     }
 
-    if(mBallPos.x >= win_width-thickness*2 && mBallVelocity.x > 0.f) {
+    float diff = mBallPos.y - mPaddlePos.y;
+
+    if(mBallPos.x <= mPaddlePos.x+(thickness*3.f) && mBallVelocity.x < 0.f && abs(diff) <= paddleH/2.f ) {
         mBallVelocity.x *= -1;
     }
 
-    float diff = mBallPos.y - mPaddlePos.y;
-    if(mBallPos.x <= mPaddlePos.x+(thickness*3.f) && mBallVelocity.x < 0.f && abs(diff) <= paddleH/2.f ) {
+    float secondDiff = mBallPos.y - mSecondPaddlePos.y;
+
+    if(mBallPos.x >= mSecondPaddlePos.x-(thickness*3.f) && mBallVelocity.x > 0.f && abs(secondDiff) <= paddleH/2.f ) {
         mBallVelocity.x *= -1;
     }
 
@@ -114,8 +131,9 @@ void Game::UpdateGame() {
     mBallPos.y += mBallVelocity.y * deltaTime;
 
     mPaddlePos.y += static_cast<float>(mPaddleDir) * 700.f * deltaTime;
+    mSecondPaddlePos.y += static_cast<float>(mSecondPaddleDir) * 700.f * deltaTime;
 
-    if (mBallPos.x < 0) {
+    if (mBallPos.x < 0 || mBallPos.x > win_width) {
         mIsRunning = false;
     }
 }
@@ -147,15 +165,6 @@ void Game::GenerateOutput() {
 
     SDL_RenderFillRect(mRenderer, &bottom_wall);
 
-    SDL_FRect right_wall {
-        static_cast<float>(win_width)-thickness,
-        0.f,
-        thickness,
-        static_cast<float>(win_height)
-    };
-
-    SDL_RenderFillRect(mRenderer, &right_wall);
-
     SDL_FRect ball {
         mBallPos.x - thickness/2,
         mBallPos.y - thickness/2,
@@ -173,6 +182,15 @@ void Game::GenerateOutput() {
     };
 
     SDL_RenderFillRect(mRenderer, &paddle);
+
+    SDL_FRect secondPaddle {
+        mSecondPaddlePos.x - thickness,
+        mSecondPaddlePos.y - paddleH/2,
+        thickness*2,
+        paddleH
+    };
+
+    SDL_RenderFillRect(mRenderer, &secondPaddle);
 
     // Swapping back to front
     SDL_RenderPresent(mRenderer);
